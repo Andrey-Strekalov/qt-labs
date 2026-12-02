@@ -8,7 +8,9 @@ TEMPLATE = app
 
 SOURCES += \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    purchase_delegate.cpp
 
 HEADERS += \
-    mainwindow.h
+    mainwindow.h \
+    purchase_delegate.h
