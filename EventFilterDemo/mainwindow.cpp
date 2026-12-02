@@ -1,4 +1,4 @@
-﻿#include "mainwindow.h"
+#include "mainwindow.h"
 
 #include "digitfilter.h"
 #include "hotkeyfilter.h"
@@ -184,3 +184,32 @@ void MainWindow::onFind()
     log(QStringLiteral("[FIND] «%1» найдено и выделено (Ctrl+F)").arg(needle));
 }
 
+bool MainWindow::event(QEvent *e)
+{
+    // event() - диспетчер СВОЕГО объекта: срабатывает после фильтров,
+    // до конкретных обработчиков. Отключить извне нельзя (в отличие от фильтра).
+    if (e->type() == QEvent::WindowActivate)
+        qDebug() << "[EVENT] окно активировано (event())";
+    if (e->type() == QEvent::WindowDeactivate)
+        qDebug() << "[EVENT] окно деактивировано (event())";
+    return QWidget::event(e);   // обязательно передаём дальше базовой диспетчеризации
+}
+
+void MainWindow::closeEvent(QCloseEvent *e)
+{
+    // Третья семантика: accept/ignore, а не возврат фильтра.
+    const auto answer = QMessageBox::question(
+        this, QStringLiteral("Выход"),
+        QStringLiteral("Сохранить сессию перед выходом?"),
+        QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
+
+    if (answer == QMessageBox::Cancel) {
+        log(QStringLiteral("[CLOSE] отменено пользователем -> ignore()"));
+        e->ignore();    // окно остаётся жить
+        return;
+    }
+    if (answer == QMessageBox::Yes)
+        onSave();
+    log(QStringLiteral("[CLOSE] принято -> accept()"));
+    e->accept();        // окно закрывается
+}

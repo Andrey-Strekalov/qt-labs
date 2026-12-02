@@ -21,6 +21,12 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+protected:
+    // Диспетчер СВОЕГО объекта: демонстрирует отличие event() от фильтра.
+    bool event(QEvent *e) override;
+    // Третья семантика: accept/ignore вместо возврата фильтра.
+    void closeEvent(QCloseEvent *e) override;
+
 private slots:
     void onSave();          // Ctrl+S
     void onNew();           // Ctrl+N
