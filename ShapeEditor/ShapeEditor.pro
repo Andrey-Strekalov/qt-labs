@@ -11,4 +11,6 @@ SOURCES += \
     mainwindow.cpp
 
 HEADERS += \
-    mainwindow.h
+    mainwindow.h \
+    drawingcanvas.h \
+    shape.h
