@@ -8,7 +8,8 @@ TEMPLATE = app
 
 SOURCES += \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    drawingcanvas.cpp
 
 HEADERS += \
     mainwindow.h \
