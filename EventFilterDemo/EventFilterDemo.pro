@@ -9,8 +9,10 @@ TEMPLATE = app
 SOURCES += \
     main.cpp \
     mainwindow.cpp \
-    digitfilter.cpp
+    digitfilter.cpp \
+    hotkeyfilter.cpp
 
 HEADERS += \
     mainwindow.h \
-    digitfilter.h
+    digitfilter.h \
+    hotkeyfilter.h
