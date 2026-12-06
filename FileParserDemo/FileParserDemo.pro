@@ -8,7 +8,9 @@ TEMPLATE = app
 
 SOURCES += \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    fileparser.cpp
 
 HEADERS += \
-    mainwindow.h
+    mainwindow.h \
+    fileparser.h
