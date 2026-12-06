@@ -8,7 +8,9 @@ TEMPLATE = app
 
 SOURCES += \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    database.cpp
 
 HEADERS += \
-    mainwindow.h
+    mainwindow.h \
+    database.h
