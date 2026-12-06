@@ -13,6 +13,8 @@ class QPushButton;
 class QVBoxLayout;
 class QHBoxLayout;
 class SpinnerWidget;
+class NotificationWidget;
+class FadeDialog;
 
 class MainWindow : public QWidget
 {
@@ -30,6 +32,8 @@ private slots:
     void animateSpinColor();    // анимация кастомного свойства spinColor
     void animateGeometry();     // geometry демо-бокса с выбранной кривой
     void runGroupDemo();        // sequential(parallel(pos+size), pause, parallel(обратно))
+    void showDialog();          // FadeDialog: windowOpacity
+    void showNotification();    // NotificationWidget: slide -> pause -> fade
 
 private:
     void setupUi();
@@ -39,6 +43,8 @@ private:
     QFrame *m_stage;
     QWidget *m_demoBox;
     SpinnerWidget *m_spinner;
+    NotificationWidget *m_note;
+    FadeDialog *m_dialog;
 
     QComboBox *m_easingCombo;
     QLineEdit *m_probeEdit;
@@ -49,6 +55,8 @@ private:
     QPushButton *m_colorBtn;
     QPushButton *m_geomBtn;
     QPushButton *m_groupBtn;
+    QPushButton *m_dialogBtn;
+    QPushButton *m_noteBtn;
 
     QVBoxLayout *m_rootLayout;
     QHBoxLayout *m_ctrlRow1;

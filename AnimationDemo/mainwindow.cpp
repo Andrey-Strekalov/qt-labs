@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "overlays.h"
 #include "spinner.h"
 
 #include <QComboBox>
@@ -22,6 +23,8 @@ MainWindow::MainWindow(QWidget *parent)
     , m_stage(nullptr)
     , m_demoBox(nullptr)
     , m_spinner(nullptr)
+    , m_note(nullptr)
+    , m_dialog(nullptr)
     , m_easingCombo(nullptr)
     , m_probeEdit(nullptr)
     , m_log(nullptr)
@@ -30,6 +33,8 @@ MainWindow::MainWindow(QWidget *parent)
     , m_colorBtn(nullptr)
     , m_geomBtn(nullptr)
     , m_groupBtn(nullptr)
+    , m_dialogBtn(nullptr)
+    , m_noteBtn(nullptr)
     , m_rootLayout(nullptr)
     , m_ctrlRow1(nullptr)
     , m_ctrlRow2(nullptr)
@@ -70,6 +75,11 @@ void MainWindow::setupUi()
     m_spinner = new SpinnerWidget(m_stage);
     m_spinner->setGeometry(m_stage->width() / 2 - 48, m_stage->height() / 2 - 48, 96, 96);
 
+    // Оверлеи.
+    m_note = new NotificationWidget(this);
+    m_note->hide();
+    m_dialog = nullptr;   // создаётся лениво по кнопке
+
     // Панель управления 1: спиннер и кривые.
     m_ctrlRow1 = new QHBoxLayout();
     m_spinBtn  = new QPushButton(QStringLiteral("Спиннер: старт/стоп"), this);
@@ -85,10 +95,14 @@ void MainWindow::setupUi()
     m_ctrlRow1->addStretch();
     m_rootLayout->addLayout(m_ctrlRow1);
 
-    // Панель управления 2: группа анимаций.
+    // Панель управления 2: группы, диалог, уведомление.
     m_ctrlRow2 = new QHBoxLayout();
     m_groupBtn  = new QPushButton(QStringLiteral("Группа (par+seq+pause)"), this);
+    m_dialogBtn = new QPushButton(QStringLiteral("Диалог (fade)"), this);
+    m_noteBtn   = new QPushButton(QStringLiteral("Уведомление (slide)"), this);
     m_ctrlRow2->addWidget(m_groupBtn);
+    m_ctrlRow2->addWidget(m_dialogBtn);
+    m_ctrlRow2->addWidget(m_noteBtn);
     m_ctrlRow2->addStretch();
     m_rootLayout->addLayout(m_ctrlRow2);
 
@@ -110,6 +124,8 @@ void MainWindow::setupUi()
     connect(m_colorBtn, &QPushButton::clicked, this, &MainWindow::animateSpinColor);
     connect(m_geomBtn,  &QPushButton::clicked, this, &MainWindow::animateGeometry);
     connect(m_groupBtn, &QPushButton::clicked, this, &MainWindow::runGroupDemo);
+    connect(m_dialogBtn,&QPushButton::clicked, this, &MainWindow::showDialog);
+    connect(m_noteBtn,  &QPushButton::clicked, this, &MainWindow::showNotification);
 }
 
 void MainWindow::resizeEvent(QResizeEvent *event)
@@ -232,4 +248,18 @@ void MainWindow::runGroupDemo()
     });
     seq->start(QAbstractAnimation::DeleteWhenStopped);
     log(QStringLiteral("[GROUP] sequential(parallel(pos+size), pause 500, parallel(обратно))"));
+}
+
+void MainWindow::showDialog()
+{
+    if (!m_dialog)
+        m_dialog = new FadeDialog(this);
+    m_dialog->showAnimated();
+    log(QStringLiteral("[DIALOG] показан с fade in"));
+}
+
+void MainWindow::showNotification()
+{
+    m_note->showAnimated(QStringLiteral("Операция завершена! Это уведомление: slide -> pause -> fade."));
+    log(QStringLiteral("[NOTIFY] уведомление запущено"));
 }

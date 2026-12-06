@@ -9,8 +9,10 @@ TEMPLATE = app
 SOURCES += \
     main.cpp \
     mainwindow.cpp \
-    spinner.cpp
+    spinner.cpp \
+    overlays.cpp
 
 HEADERS += \
     mainwindow.h \
-    spinner.h
+    spinner.h \
+    overlays.h
