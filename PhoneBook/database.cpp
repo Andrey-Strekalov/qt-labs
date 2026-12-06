@@ -3,9 +3,11 @@
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
+#include <QLocale>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
+#include <QStorageInfo>
 #include <QVariant>
 
 Database::Database(const QString &connectionName)
@@ -36,6 +38,14 @@ QString Database::defaultPath()
     return QDir(dir).filePath(QStringLiteral("phonebook.db"));
 }
 
+QString Database::fallbackPath()
+{
+    // AppLocalDataLocation на Windows указывает в %LOCALAPPDATA% и не участвует
+    // в перемещаемом профиле, поэтому годится как запасное место.
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    return QDir(dir).filePath(QStringLiteral("phonebook.db"));
+}
+
 QSqlDatabase Database::connection() const
 {
     return QSqlDatabase::database(m_name);
@@ -49,25 +59,57 @@ bool Database::open(QString *error)
         return false;
     }
 
-    m_path = defaultPath();
-    const QString dir = QFileInfo(m_path).absolutePath();
+    // Основное место - каталог данных пользователя, запасное - локальный каталог.
+    // Если профиль перемещаемый или каталог защищён политикой, второе сработает.
+    const QStringList candidates = { defaultPath(), fallbackPath() };
+    QStringList attempts;
+
+    for (const QString &candidate : candidates) {
+        QString reason;
+        if (openAt(candidate, &reason)) {
+            m_path = candidate;
+            qDebug() << "[DB] база открыта:" << m_path;
+            return true;
+        }
+        attempts << QStringLiteral("%1 — %2").arg(candidate, reason);
+    }
+
+    setError(error, QStringLiteral("Не удалось открыть базу.\n%1").arg(attempts.join(QLatin1Char('\n'))));
+    return false;
+}
+
+bool Database::openAt(const QString &path, QString *reason)
+{
+    const QString dir = QFileInfo(path).absolutePath();
+
     if (!QDir().mkpath(dir)) {
-        setError(error, QStringLiteral("Не удалось создать каталог данных: %1").arg(dir));
+        *reason = QStringLiteral("каталог не создан (нет прав или места)");
         return false;
     }
 
     QSqlDatabase db = QSqlDatabase::contains(m_name)
         ? QSqlDatabase::database(m_name)
         : QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), m_name);
+    db.setDatabaseName(path);
 
-    db.setDatabaseName(m_path);
-    if (!db.open()) {
-        setError(error, QStringLiteral("Не удалось открыть базу: %1").arg(db.lastError().text()));
-        return false;
-    }
+    if (db.open())
+        return true;
 
-    qDebug() << "[DB] база открыта:" << m_path;
-    return true;
+    const QSqlError sqlError = db.lastError();
+    const QFileInfo dirInfo(dir);
+    const QStorageInfo storage(dir);
+
+    *reason = QStringLiteral(
+                  "ошибка: %1; тип: %2; код: %3; каталог для записи: %4; свободно: %5")
+                  .arg(sqlError.text().trimmed())
+                  .arg(int(sqlError.type()))
+                  .arg(sqlError.nativeErrorCode())
+                  .arg(dirInfo.isWritable() ? QStringLiteral("доступен")
+                                            : QStringLiteral("запрещён"))
+                  .arg(storage.isValid()
+                           ? QLocale().formattedDataSize(storage.bytesAvailable())
+                           : QStringLiteral("неизвестно"));
+    return false;
 }
 
 bool Database::ensureSchema(QString *error)

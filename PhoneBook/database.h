@@ -37,10 +37,12 @@ public:
     QSqlDatabase connection() const;
     QString path() const { return m_path; }
     static QString defaultPath();
+    static QString fallbackPath();
 
 private:
     Q_DISABLE_COPY(Database)          // копирование привело бы к двойному удалению соединения
     static void setError(QString *error, const QString &text);
+    bool openAt(const QString &path, QString *reason);
 
     QString m_name;                   // имя соединения, а не сам объект подключения
     QString m_path;
