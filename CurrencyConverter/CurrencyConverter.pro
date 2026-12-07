@@ -8,7 +8,13 @@ TEMPLATE = app
 
 SOURCES += \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    ratesclient.cpp \
+    ratesdata.cpp \
+    exchangeio.cpp
 
 HEADERS += \
-    mainwindow.h
+    mainwindow.h \
+    ratesclient.h \
+    ratesdata.h \
+    exchangeio.h
