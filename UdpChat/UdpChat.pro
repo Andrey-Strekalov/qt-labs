@@ -8,7 +8,11 @@ TEMPLATE = app
 
 SOURCES += \
     main.cpp \
+    protocol.cpp \
+    udpchat.cpp \
     mainwindow.cpp
 
 HEADERS += \
+    protocol.h \
+    udpchat.h \
     mainwindow.h
