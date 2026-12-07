@@ -8,7 +8,11 @@ TEMPLATE = app
 
 SOURCES += \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    weatherclient.cpp \
+    weatherdata.cpp
 
 HEADERS += \
-    mainwindow.h
+    mainwindow.h \
+    weatherclient.h \
+    weatherdata.h
