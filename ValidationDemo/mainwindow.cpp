@@ -400,6 +400,13 @@ void MainWindow::showSummary()
 void MainWindow::showLogPath()
 {
     const QString path = Logger::filePath();
+    if (path.isEmpty()) {
+        qWarning() << "Журнал не установлен: путь пуст";
+        QMessageBox::warning(this, QStringLiteral("Журнал"),
+                             QStringLiteral("Журнал не открыт: файл недоступен для записи.\n"
+                                            "Подробности выводились при запуске приложения."));
+        return;
+    }
     qInfo() << "Пользователь запросил путь журнала:" << path;
     QMessageBox::information(this, QStringLiteral("Журнал"),
                              QStringLiteral("Файл журнала:\n%1").arg(path));

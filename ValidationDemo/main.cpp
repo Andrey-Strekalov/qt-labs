@@ -1,6 +1,8 @@
 #include <QApplication>
 #include <QDebug>
+#include <QMessageBox>
 #include <QStandardPaths>
+#include <QStringList>
 
 #include "logger.h"
 #include "mainwindow.h"
@@ -13,12 +15,29 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("ValidationDemo"));
 
     // Журнал устанавливаем до создания окна: поймаем сообщения ранней инициализации.
-    QString problem;
-    const QString logDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    if (!Logger::install(logDir, &problem)) {
-        qCritical() << "Журнал не открыт:" << problem;
-    } else {
-        qInfo() << "Журнал открыт:" << Logger::filePath();
+    // Основной каталог данных может быть недоступен, поэтому пробуем запасной.
+    const QStringList candidates = {
+        QStandardPaths::writableLocation(QStandardPaths::AppDataLocation),
+        QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
+    };
+
+    QStringList failures;
+    bool logReady = false;
+    for (const QString &directory : candidates) {
+        QString error;
+        if (Logger::install(directory, &error)) {
+            logReady = true;
+            qInfo() << "Журнал открыт:" << Logger::filePath();
+            break;
+        }
+        failures << QStringLiteral("%1 — %2").arg(directory, error);
+    }
+
+    if (!logReady) {
+        // Обработчик не установлен, поэтому причина видна только здесь.
+        QMessageBox::warning(nullptr, QStringLiteral("Журнал"),
+                             QStringLiteral("Не удалось открыть журнал:\n%1")
+                                 .arg(failures.join(QLatin1Char('\n'))));
     }
 
     qDebug() << "Сборка:"

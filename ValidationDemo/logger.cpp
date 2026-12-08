@@ -50,6 +50,7 @@ bool Logger::install(const QString &directory, QString *error)
             *error = QStringLiteral("Не удалось открыть журнал: %1").arg(g_file->errorString());
         delete g_file;
         g_file = nullptr;
+        g_path.clear();          // путь без открытого файла показывать нельзя
         return false;
     }
 
