@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DeployDemo
+Comment=Учебное приложение для проверки дистрибутива
+Exec=DeployDemo
+Icon=app
+Categories=Utility;
+Terminal=false
