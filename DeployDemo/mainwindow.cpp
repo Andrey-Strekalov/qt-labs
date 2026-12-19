@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 
+#include "ui_aboutdialog.h"
+
 #include <QCoreApplication>
 #include <QDialog>
 #include <QFile>
@@ -31,7 +33,9 @@ void MainWindow::setupUi()
     auto *root = new QVBoxLayout(this);
     auto *buttons = new QHBoxLayout();
     m_checkBtn = new QPushButton(QStringLiteral("Проверить окружение"), this);
+    m_aboutBtn = new QPushButton(QStringLiteral("О программе"), this);
     buttons->addWidget(m_checkBtn);
+    buttons->addWidget(m_aboutBtn);
     buttons->addStretch();
     root->addLayout(buttons);
 
@@ -40,6 +44,7 @@ void MainWindow::setupUi()
     root->addWidget(m_report, 1);
 
     connect(m_checkBtn, &QPushButton::clicked, this, &MainWindow::checkEnvironment);
+    connect(m_aboutBtn, &QPushButton::clicked, this, &MainWindow::showAbout);
 }
 
 void MainWindow::report(const QString &line)
@@ -111,4 +116,20 @@ void MainWindow::checkEnvironment()
     } else {
         report(QStringLiteral("ОТКАЗ: текст из ресурсов не прочитан – ресурсы не встроены."));
     }
+}
+
+void MainWindow::showAbout()
+{
+    QDialog dialog(this);
+    Ui::AboutDialog form;
+    form.setupUi(&dialog);
+
+    QFile file(QStringLiteral(":/text/about.txt"));
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text))
+        form.textLabel->setText(QString::fromUtf8(file.readAll()));
+    else
+        form.textLabel->setText(QStringLiteral("Текст не загружен: ресурс недоступен."));
+
+    connect(form.closeButton, &QPushButton::clicked, &dialog, &QDialog::accept);
+    dialog.exec();
 }

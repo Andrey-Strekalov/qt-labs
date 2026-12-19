@@ -15,6 +15,7 @@ public:
 
 private slots:
     void checkEnvironment();
+    void showAbout();
 
 private:
     void setupUi();
@@ -22,6 +23,7 @@ private:
 
     QTextEdit *m_report = nullptr;
     QPushButton *m_checkBtn = nullptr;
+    QPushButton *m_aboutBtn = nullptr;
 };
 
 #endif // MAINWINDOW_H

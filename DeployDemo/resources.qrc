@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file alias="app.svg">icons/app.svg</file>
+    </qresource>
+    <qresource prefix="/text">
+        <file alias="about.txt">text/about.txt</file>
+    </qresource>
+</RCC>
