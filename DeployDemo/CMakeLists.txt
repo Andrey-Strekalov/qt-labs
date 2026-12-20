@@ -40,3 +40,36 @@ qt_add_resources(DeployDemo "app_files"
         icons/app.svg
         text/about.txt
 )
+
+set_target_properties(DeployDemo PROPERTIES
+    WIN32_EXECUTABLE ON        # оконное приложение без консоли в Windows
+    MACOSX_BUNDLE ON
+)
+
+install(TARGETS DeployDemo
+    BUNDLE DESTINATION .
+    RUNTIME DESTINATION bin
+)
+
+# Сценарий развёртывания средствами Qt: выполняется при установке дерева.
+qt_generate_deploy_app_script(
+    TARGET DeployDemo
+    OUTPUT_SCRIPT deploy_script
+    NO_UNSUPPORTED_PLATFORM_ERROR
+)
+install(SCRIPT ${deploy_script})
+
+# Упаковка средствами CMake (необязательная часть работы).
+set(CPACK_PACKAGE_NAME "DeployDemo")
+set(CPACK_PACKAGE_VENDOR "University")
+set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
+set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR})
+set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH})
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Учебное приложение для проверки дистрибутива")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
+if(WIN32)
+    set(CPACK_GENERATOR "ZIP;NSIS")
+else()
+    set(CPACK_GENERATOR "TGZ;DEB")
+endif()
+include(CPack)
